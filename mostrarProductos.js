@@ -251,7 +251,7 @@ export function mostrarProductos(arrayProductos) {
             e.decisionPromocion === "aceptada" ||
             e.decisionPromocion === "modificada"
         ) {
-            recomendacion.textContent = "Decisión: promoción aprobada";
+            recomendacion.textContent = "Decisión: "+ e.decisionPromocion;
             promocionAplicada.textContent =
                 "Promoción aplicada: " + e.Promocion.descripcion;
             if (e.Promocion.tipo === "2x1") {
@@ -550,8 +550,9 @@ export function mostrarProductos(arrayProductos) {
             }
         });
 
-        btn_mantenerPrecio.addEventListener("click", (m) => {
+        btn_mantenerPrecio.addEventListener("click", async(m) => {
             const parrafoPrecioMantenido = document.createElement("p");
+            await guardarDecisionPromocion(e.id,"mantenida")
 
             btn_revisarPromocion.remove();
             btn_aceptarPromocion.remove();

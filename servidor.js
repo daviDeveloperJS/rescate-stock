@@ -10,14 +10,14 @@ const productos = [
         Nombre: "Pan",
         Cantidad: 20,
         PrecioNormal: 10,
-        Vencimiento: "2026-11-05"
+        Vencimiento: "2026-11-28"
     },
     {
         id: 2,
         Nombre: "Leche",
         Cantidad: 5,
         PrecioNormal: 20,
-        Vencimiento: "2026-11-23"
+        Vencimiento: "2026-11-27"
     }
 ];
 
@@ -158,7 +158,7 @@ servidor.patch("/productos/:id",(req,res)=>{
         return res.status(400).json({ error: "La cantidad debe ser un entero positivo." });
     }
 
-    if (decision !== "aceptada" && decision !== "modificada") {
+    if (decision !== "aceptada" && decision !== "modificada" && decision!=="mantenida") {
         return res.status(400).json({ error: "La decisión no es válida." });
     }
 
