@@ -158,11 +158,24 @@ servidor.patch("/productos/:id",(req,res)=>{
         return res.status(400).json({ error: "La cantidad debe ser un entero positivo." });
     }
 
-    if (decision !== "aceptada" && decision !== "modificada" && decision!=="mantenida") {
-        return res.status(400).json({ error: "La decisión no es válida." });
+    if (decision !== undefined &&   (//false
+                decision !== "aceptada" &&
+                decision !== "modificada" &&
+                decision !== "mantenida"
+            )
+        ) {
+        return res.status(400).json({
+            error: "La decisión no es válida."
+        });
     }
 
-    if (porcentaje !== undefined && (!Number.isInteger(porcentaje) || porcentaje <= 0)) {
+    if (decision === "modificada" && porcentaje === undefined) {
+        return res.status(400).json({
+            error: "Debes enviar el porcentaje para modificar la promoción."
+        });
+    }
+
+    if (porcentaje !== undefined && (!Number.isInteger(porcentaje) || porcentaje <= 0 ||porcentaje>99)) {
         return res.status(400).json({ error: "El porcentaje debe ser un entero positivo." });
     }
     // Guarda únicamente lo que llegó en la petición.
