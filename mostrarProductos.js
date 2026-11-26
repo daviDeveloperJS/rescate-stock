@@ -36,6 +36,14 @@ export async function cargarProductos() {
                 }
             }
 
+            if(producto.decisionPromocion==="mantenida"&&producto.Promocion.tipo!=="vencido"){
+                producto.Promocion={
+                    tipo:"ninguna",
+                    porcentaje: producto.porcentaje,
+                    descripcion: producto.porcentaje + " % de descuento"
+                }
+            }
+
             producto.ahorroDescuento = descuento_ahorro(
                 producto.Promocion,
                 producto.PrecioNormal
@@ -110,7 +118,7 @@ async function actualizarCantidadyNombre(id, cantidad, producto, precioNormal, v
                 Nombre: producto,
                 Cantidad: cantidad,
                 PrecioNormal: precioNormal,
-                Vencimiento: vencimiento
+                Vencimiento: vencimiento,
             })
         });
 
@@ -127,7 +135,7 @@ async function actualizarCantidadyNombre(id, cantidad, producto, precioNormal, v
         console.log(error.message)
     }
 }
-//await actualizarCantidadyNombre(1, 7, "Pan de avena", 10, "2026-11-20");
+await actualizarCantidadyNombre(1, 7, "Pan de avena", 10, "2026-11-28");
 
 async function guardarDecisionPromocion(id,decicionTomada){
     try{

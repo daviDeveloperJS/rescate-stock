@@ -233,7 +233,7 @@ servidor.put("/productos/:id",(req,res)=>{
         return res.status(404).json({ error: "Pedido no encontrado." });
     }
 
-    const { Nombre, Cantidad, PrecioNormal, Vencimiento } = req.body ?? {};
+    const { Nombre, Cantidad, PrecioNormal, Vencimiento, Decision, Porcentaje} = req.body ?? {};
 
     if (typeof Nombre !== "string" || Nombre.trim() === "") {
         return res.status(400).json({ error: "Escribe el nombre del producto." });
@@ -260,11 +260,12 @@ servidor.put("/productos/:id",(req,res)=>{
     }
 
     const productoActualizado = {
+        ...productos[posicion],
         id,
         Nombre: Nombre.trim(),
         Cantidad,
         PrecioNormal,
-        Vencimiento
+        Vencimiento,
     };
 
     productos[posicion] = productoActualizado;
