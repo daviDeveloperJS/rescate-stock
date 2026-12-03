@@ -7,3 +7,4 @@ CREATE TABLE productos(
     decisionPromocion TEXT CHECK( decisionPromocion IN ('aceptada', 'modificada', 'mantenida')),
     porcentaje INTEGER CHECK(porcentaje BETWEEN 1 AND 99)
 );
+ALTER TABLE productos ADD CONSTRAINT productos_nombre_check CHECK (TRIM(nombre) <> '');
