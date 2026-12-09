@@ -299,13 +299,26 @@ servidor.put("/productos/:id",(req,res)=>{
     });
 })*/
 
-servidor.get("/productos",(req,res)=>{
-    return res.status(200).json(productos)
+servidor.get("/productos", async(req,res)=>{
+    try{
+        const resultado=await pool.query(`SELECT id,
+            nombre AS "Nombre",
+            cantidad AS "Cantidad",
+            precionormal::float AS "PrecioNormal",
+            vencimiento::text AS "Vencimiento",
+            decisionpromocion AS "decisionPromocion",
+            porcentaje
+        FROM productos
+        ORDER BY vencimiento;`)
+        return res.status(200).json(resultado.rows)
+    }catch(error){
+        console.log(error)
+        return res.status(500).json({error:"Error en el sevidor"})
+    }
 })
 
 
-servidor.get("/productos/:id",(req,res)=>{
-
+servidor.get("/productos/:id", async(req,res)=>{
     const id=Number(req.params.id)
 
     if(id<=0||!Number.isInteger(id)){
@@ -313,18 +326,29 @@ servidor.get("/productos/:id",(req,res)=>{
             error: "El ID debe ser un entero mayor que cero"
         })
     }
+
+    try{
+        const resultado=await pool.query(`SELECT id,
+            nombre AS "Nombre",
+            cantidad AS "Cantidad",
+            precionormal::float AS "PrecioNormal",
+            vencimiento::text AS "Vencimiento",
+            decisionpromocion AS "decisionPromocion",
+            porcentaje
+        FROM productos WHERE id=$1`,[id])
     
-    const productoEncontrado = productos.find((productos) => {
-        return productos.id === id
-    })
+        if(resultado.rows.length===0){
+            return res.status(404).json({
+                error: "Producto no encontrado"
+            })
+        }
 
-    if (productoEncontrado === undefined) {
-        return res.status(404).json({
-            error: "Producto no encontrado"
-        })
+        return res.status(200).json(resultado.rows[0])
     }
-
-    return res.status(200).json(productoEncontrado)
+    catch(error){
+        console.log(error)
+        res.status(500).json({error: "Error en el servidor"})
+    }
 
 })
 
