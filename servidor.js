@@ -20,7 +20,8 @@ probarConexion();
 
 const express=require("express")
 
-const path=require("node:path")
+const path=require("node:path");
+const { json } = require('node:stream/consumers');
 
 console.log("Archivo ejecutado:", __filename);
 
@@ -76,20 +77,11 @@ archivosFrontend.forEach((archivo) => {
 });
 
 //post
-servidor.post("/productos",(req,res)=>{
+servidor.post("/productos",async(req,res)=>{
     const nombre=req.body.Nombre
     const cantidad=req.body.Cantidad
     const precioNormal=req.body.PrecioNormal
     const vencimiento=req.body.Vencimiento
-    let idMayor = 0;
-
-    productos.forEach((e) => {
-        if (e.id > idMayor) {
-            idMayor = e.id;
-        }
-    });
-
-    const id = idMayor + 1;
 
     if (typeof nombre !== "string" || nombre.trim() === "") {
         return res.status(400).json({
@@ -116,6 +108,7 @@ servidor.post("/productos",(req,res)=>{
             error: "Debe ingresar una fecha"
         });
     }
+
     const fecha = new Date(vencimiento + "T00:00:00");
 
     if (!Number.isFinite(fecha.getTime())) {
@@ -133,16 +126,15 @@ servidor.post("/productos",(req,res)=>{
         });
     }
 
-    const nuevoProducto = {
-        id: id,
-        Nombre: nombre,
-        Cantidad: cantidad,
-        PrecioNormal: precioNormal,
-        Vencimiento: vencimiento
-    };  
-    productos.push(nuevoProducto)
+    try{
+        const resultado=await pool.query(`INSERT INTO productos(nombre,cantidad,precionormal,vencimiento) VALUES($1,$2,$3,$4) RETURNING id, nombre AS "Nombre" , cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion",porcentaje`,[nombre.trim(),cantidad,precioNormal,vencimiento])
 
-    res.status(201).json(nuevoProducto);
+        return res.status(201).json(resultado.rows[0])
+
+    }catch(error){
+        console.log(error)
+        return res.status(500).json({error:"Error en el sevidor"})
+    }
 })
 
 servidor.patch("/productos/:id",(req,res)=>{
