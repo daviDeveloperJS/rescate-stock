@@ -207,25 +207,26 @@ servidor.patch("/productos/:id",(req,res)=>{
 
 })
 
-servidor.delete("/productos/:id",(req,res)=>{
-    const id=Number(req.params.id)
+servidor.delete("/productos/:id", async (req, res) => {
+    const id = Number(req.params.id)
 
     if (!Number.isInteger(id) || id <= 0) {
         return res.status(400).json({ error: "El ID no es válido." });
     }
 
-    const posicion=productos.findIndex((e)=>{
-        return e.id===id
-    })
+    try {
+        const resultado = await pool.query("DELETE FROM productos WHERE id = $1", [id])
 
-    if (posicion === -1) {
-        return res.status(404).json({ error: "Pedido no encontrado." });
+        if (resultado.rowCount === 0) {
+            return res.status(404).json({ error: "Producto no encontrado." });
+        }
+
+        return res.status(204).end();
+
+    } catch (error) {
+        console.log(error)
+        return res.status(500).json({ error: "Error en el servidor" })
     }
-
-    productos.splice(posicion, 1);
-
-    return res.status(204).end();
-
 })
 
 servidor.put("/productos/:id",(req,res)=>{
