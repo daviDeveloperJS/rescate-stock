@@ -133,7 +133,7 @@ servidor.post("/productos",async(req,res)=>{
 
     }catch(error){
         console.log(error)
-        return res.status(500).json({error:"Error en el sevidor"})
+        return res.status(500).json({error:"Error en el servidor"})
     }
 })
 
@@ -306,7 +306,7 @@ servidor.get("/productos", async(req,res)=>{
         return res.status(200).json(resultado.rows)
     }catch(error){
         console.log(error)
-        return res.status(500).json({error:"Error en el sevidor"})
+        return res.status(500).json({error:"Error en el servidor"})
     }
 })
 
@@ -340,7 +340,7 @@ servidor.get("/productos/:id", async(req,res)=>{
     }
     catch(error){
         console.log(error)
-        res.status(500).json({error: "Error en el servidor"})
+        return res.status(500).json({error: "Error en el servidor"})
     }
 
 })
