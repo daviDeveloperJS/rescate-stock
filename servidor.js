@@ -229,7 +229,7 @@ servidor.delete("/productos/:id", async (req, res) => {
     }
 })
 
-servidor.put("/productos/:id",(req,res)=>{
+servidor.put("/productos/:id",async(req,res)=>{
     const id=Number(req.params.id)
 
     if(!Number.isInteger(id)||id<=0){
@@ -238,15 +238,7 @@ servidor.put("/productos/:id",(req,res)=>{
         })
     }
 
-    const posicion=productos.findIndex((e)=>{
-        return e.id==id
-    })
-
-    if(posicion===-1){
-        return res.status(404).json({ error: "Pedido no encontrado." });
-    }
-
-    const { Nombre, Cantidad, PrecioNormal, Vencimiento, Decision, Porcentaje} = req.body ?? {};
+    const { Nombre, Cantidad, PrecioNormal, Vencimiento} = req.body ?? {};
 
     if (typeof Nombre !== "string" || Nombre.trim() === "") {
         return res.status(400).json({ error: "Escribe el nombre del producto." });
@@ -271,18 +263,22 @@ servidor.put("/productos/:id",(req,res)=>{
     ) {
         return res.status(400).json({ error: "Ingresa una fecha válida en formato AAAA-MM-DD." });
     }
+    try{
+        const resultado=await pool.query(`UPDATE productos SET nombre=$1, cantidad=$2, precionormal=$3, vencimiento=$4 WHERE id=$5
+            RETURNING id, nombre AS "Nombre", cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion", porcentaje`,
+            [Nombre.trim(),Cantidad,PrecioNormal,Vencimiento,id]
+        )
 
-    const productoActualizado = {
-        ...productos[posicion],
-        id,
-        Nombre: Nombre.trim(),
-        Cantidad,
-        PrecioNormal,
-        Vencimiento,
-    };
+        if(resultado.rows.length===0){
+            return res.status(404).json({ error: "Producto no encontrado" });
+        }
 
-    productos[posicion] = productoActualizado;
-    return res.status(200).json(productoActualizado);
+        return res.status(200).json(resultado.rows[0]);
+    }
+    catch(error){
+        console.log(error)
+        return res.status(500).json({error: "Error en el servidor"})
+    }
 
 })
 

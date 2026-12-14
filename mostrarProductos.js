@@ -135,7 +135,7 @@ async function actualizarCantidadyNombre(id, cantidad, producto, precioNormal, v
         console.log(error.message)
     }
 }
-await actualizarCantidadyNombre(1, 7, "Pan de avena", 10, "2026-11-28");
+// await actualizarCantidadyNombre(1, 7, "Pan de avena", 10, "2026-11-28");
 
 async function guardarDecisionPromocion(id,decicionTomada){
     try{
