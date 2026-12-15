@@ -25,23 +25,6 @@ const { json } = require('node:stream/consumers');
 
 console.log("Archivo ejecutado:", __filename);
 
-const productos = [
-    {
-        id: 1,
-        Nombre: "Pan",
-        Cantidad: 20,
-        PrecioNormal: 10,
-        Vencimiento: "2026-11-28"
-    },
-    {
-        id: 2,
-        Nombre: "Leche",
-        Cantidad: 5,
-        PrecioNormal: 20,
-        Vencimiento: "2026-11-27"
-    }
-];
-
 const servidor=express()
 
 //express pueda interpretar las solicitudes con formato json de parte del cliente 
