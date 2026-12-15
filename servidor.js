@@ -137,20 +137,11 @@ servidor.post("/productos",async(req,res)=>{
     }
 })
 
-servidor.patch("/productos/:id",(req,res)=>{
+servidor.patch("/productos/:id", async(req,res)=>{
 
     const id=Number(req.params.id)
 
     if(!Number.isInteger(id)||id<=0){
-        return res.status(400).json({
-            error: "ID invalido!"
-        });
-    }
-    const array=productos.find((e)=>{
-        return e.id===id
-    })
-
-    if(array===undefined){
         return res.status(400).json({
             error: "ID invalido!"
         });
@@ -190,21 +181,21 @@ servidor.patch("/productos/:id",(req,res)=>{
     if (porcentaje !== undefined && (!Number.isInteger(porcentaje) || porcentaje <= 0 ||porcentaje>99)) {
         return res.status(400).json({ error: "El porcentaje debe ser un entero positivo." });
     }
-    // Guarda únicamente lo que llegó en la petición.
-    if (cantidad !== undefined) {
-        array.Cantidad = cantidad;
+    try{
+        const resultado=await pool.query(`UPDATE productos SET cantidad=COALESCE($1,cantidad),
+            decisionpromocion=COALESCE($2,decisionpromocion), porcentaje=COALESCE($3,porcentaje) WHERE id=$4 
+            RETURNING id, nombre AS "Nombre", cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion", porcentaje`,[cantidad ?? null, decision ?? null, porcentaje ?? null, id])
+        
+        if(resultado.rows.length===0){
+            return res.status(404).json({ error: "Producto no encontrado" });
+        }
+        
+        return res.status(200).json(resultado.rows[0])
+        
+    }catch(error){
+        console.log(error)
+        return res.status(500).json({error: "Error en el servidor"})
     }
-
-    if (decision !== undefined) {
-        array.decisionPromocion = decision;
-    }
-
-    if(porcentaje!==undefined){
-        array.porcentaje=porcentaje
-    }
-
-    return res.status(200).json(array);
-
 })
 
 servidor.delete("/productos/:id", async (req, res) => {
