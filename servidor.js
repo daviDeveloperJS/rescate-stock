@@ -116,6 +116,9 @@ servidor.post("/productos",async(req,res)=>{
 
     }catch(error){
         console.log(error)
+        if (error.code === "23514" || error.code === "22003") {
+            return res.status(400).json({ error: "Algún dato está fuera de los límites permitidos." })
+        }
         return res.status(500).json({error:"Error en el servidor"})
     }
 })
@@ -177,6 +180,9 @@ servidor.patch("/productos/:id", async(req,res)=>{
         
     }catch(error){
         console.log(error)
+        if (error.code === "23514" || error.code === "22003") {
+            return res.status(400).json({ error: "Algún dato está fuera de los límites permitidos." })
+        }
         return res.status(500).json({error: "Error en el servidor"})
     }
 })
@@ -251,6 +257,9 @@ servidor.put("/productos/:id",async(req,res)=>{
     }
     catch(error){
         console.log(error)
+        if (error.code === "23514" || error.code === "22003") {//23514: CHECK , 22003: número fuera de rango
+            return res.status(400).json({ error: "Algún dato está fuera de los límites permitidos." })
+        }
         return res.status(500).json({error: "Error en el servidor"})
     }
 
