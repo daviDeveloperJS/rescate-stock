@@ -1,29 +1,8 @@
-//db
-require('dotenv').config()
-const {Pool} = require('pg')
-
-const pool = new Pool({
-    connectionString: process.env.DATABASE_URL
-});
-
-async function probarConexion() {
-    try {
-        await pool.query('SELECT NOW()');//hace la conexion indicando la hora actual del servidor
-        console.log('Data base conectado!');
-    } catch (error) {
-        console.log('no se pudo conectar:', error.message);
-    }
-}
-
-probarConexion();
 //
-
+const pool=require("./db")
 const express=require("express")
 
 const path=require("node:path");
-const { json } = require('node:stream/consumers');
-
-console.log("Archivo ejecutado:", __filename);
 
 const servidor=express()
 
@@ -116,9 +95,11 @@ servidor.post("/productos",async(req,res)=>{
 
     }catch(error){
         console.log(error)
+
         if (error.code === "23514" || error.code === "22003") {
             return res.status(400).json({ error: "Algún dato está fuera de los límites permitidos." })
         }
+        
         return res.status(500).json({error:"Error en el servidor"})
     }
 })

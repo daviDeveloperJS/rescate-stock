@@ -2,8 +2,10 @@
   "name": "proyecto-establecido",
   "version": "1.0.0",
   "description": "",
-  "main": "calcularDescuento.js",
+  "main": "servidor.js",
   "scripts": {
+    "start": "node servidor.js",
+    "dev": "nodemon servidor.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

@@ -7,7 +7,7 @@ const division_productos = document.querySelector("#lista_productos");
 
 export async function cargarProductos() {
     try{
-        const peticion=await fetch("http://localhost:3000/productos",{
+        const peticion=await fetch("/productos",{
             method:"GET",
             headers: {"Content-Type":"application/json"}
         })
