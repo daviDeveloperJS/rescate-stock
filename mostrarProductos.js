@@ -63,7 +63,7 @@ export async function cargarProductos() {
     }
 }
 
-async function actualizarCantidad(id,cantidad){
+async function actualizarCantidad(id,cantidad,){
     try{
         const peticion=await fetch("/productos/"+id,{
             method:"PATCH",
@@ -80,7 +80,6 @@ async function actualizarCantidad(id,cantidad){
                 "Estado " + peticion.status + ": " + respuesta.error
             );
         }
-
         console.log("Cantidad modificada: "+cantidad)
         await cargarProductos()
 
@@ -220,6 +219,7 @@ export function mostrarProductos(arrayProductos) {
         const btn_aceptarPromocion = document.createElement("button");
         const btn_modificarPromocion = document.createElement("button");
         const btn_mantenerPrecio = document.createElement("button");
+        const botonEliminar=document.createElement("button")
 
         nombre.textContent = "Nombre: " + e.Nombre;
         cantidad.textContent = "Cantidad: " + e.Cantidad;
@@ -230,7 +230,6 @@ export function mostrarProductos(arrayProductos) {
         btn_editarCantidad.addEventListener("click",async()=>{
             const cantidadInput=Number(inputCantidad.value)
             console.log("ID: "+e.id+"Cantidad:"+cantidadInput)
-
             await actualizarCantidad(e.id,cantidadInput)
         })
 
@@ -249,10 +248,15 @@ export function mostrarProductos(arrayProductos) {
         if(e.Promocion.tipo==="vencido"){
                 recomendacion.textContent = "Producto vencido!"
 
-                div_div_productos.append(nombre,cantidad,PrecioNormal,vencimiento,parrafo_dias_vencimiento,urgencia_vencimiento,recomendacion)
+                botonEliminar.textContent="Eliminar Producto"
+
+                botonEliminar.addEventListener("click",async()=>{
+                    await eliminarProducto(e.id)
+                })
+
+                div_div_productos.append(nombre,cantidad,PrecioNormal,vencimiento,parrafo_dias_vencimiento,urgencia_vencimiento,recomendacion,botonEliminar)
 
                 return division_productos.appendChild(div_div_productos)
-
             }
         // Recupera los mensajes según la decisión guardada.
         if (
@@ -320,7 +324,7 @@ export function mostrarProductos(arrayProductos) {
             }
         }
 
-        const botonEliminar=document.createElement("button")
+        
         botonEliminar.textContent="Eliminar Producto"
         botonEliminar.addEventListener("click",async()=>{
             await eliminarProducto(e.id)
@@ -637,7 +641,8 @@ export function mostrarProductos(arrayProductos) {
         if (
             e.decisionPromocion !== "aceptada" &&
             e.decisionPromocion !== "aplicada" &&
-            e.decisionPromocion !== "mantenida"
+            e.decisionPromocion !== "mantenida" &&
+            e.Promocion.tipo !== "ninguna"
         ) {
             div_div_productos.appendChild(btn_revisarPromocion);
         }

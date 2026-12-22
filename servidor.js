@@ -40,10 +40,10 @@ archivosFrontend.forEach((archivo) => {
 
 //post
 servidor.post("/productos",async(req,res)=>{
-    const nombre=req.body.Nombre
-    const cantidad=req.body.Cantidad
-    const precioNormal=req.body.PrecioNormal
-    const vencimiento=req.body.Vencimiento
+    const nombre=req.body?.Nombre
+    const cantidad=req.body?.Cantidad
+    const precioNormal=req.body?.PrecioNormal
+    const vencimiento=req.body?.Vencimiento
 
     if (typeof nombre !== "string" || nombre.trim() === "") {
         return res.status(400).json({
@@ -71,18 +71,19 @@ servidor.post("/productos",async(req,res)=>{
         });
     }
 
-    const fecha = new Date(vencimiento + "T00:00:00");
+    const fechaUTC = new Date(`${vencimiento}T00:00:00.000Z`);
 
-    if (!Number.isFinite(fecha.getTime())) {
+    if (!Number.isFinite(fechaUTC.getTime()) || fechaUTC.toISOString().slice(0, 10) !== vencimiento) {
         return res.status(400).json({
             error: "La fecha no es válida"
         });
     }
 
+    const fechaLocal = new Date(`${vencimiento}T00:00:00`);
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
 
-    if (fecha < hoy) {
+    if (fechaLocal < hoy) {
         return res.status(400).json({
             error: "No se puede registrar un producto vencido"
         });
@@ -146,7 +147,7 @@ servidor.patch("/productos/:id", async(req,res)=>{
     }
 
     if (porcentaje !== undefined && (!Number.isInteger(porcentaje) || porcentaje <= 0 ||porcentaje>99)) {
-        return res.status(400).json({ error: "El porcentaje debe ser un entero positivo." });
+        return res.status(400).json({ error: "El porcentaje debe ser entre 1 y 99." });
     }
     try{
         const resultado=await pool.query(`UPDATE productos SET cantidad=COALESCE($1,cantidad),
