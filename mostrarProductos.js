@@ -36,6 +36,26 @@ export async function cargarProductos() {
                 }
             }
 
+            if(producto.decisionPromocion==="aceptada"&&(producto.tipoPromocion==="2x1"||producto.tipoPromocion==="descuento")
+                &&producto.Promocion.tipo!=="vencido"){
+                let descripcion;
+                if(producto.tipoPromocion==="2x1"){
+                    descripcion="Promoción 2x1"
+                }else{
+                    descripcion="Descuento del "+producto.porcentaje+" %"
+                }
+
+                producto.Promocion={
+                    tipo: producto.tipoPromocion,
+                    porcentaje: producto.porcentaje,
+                    descripcion: descripcion
+                }
+            }
+
+            if(producto.decisionPromocion==="aceptada"&&producto.tipoPromocion===null){
+                producto.decisionPromocion=null
+            }
+
             if(producto.decisionPromocion==="mantenida"&&producto.Promocion.tipo!=="vencido"){
                 producto.Promocion={
                     tipo:"ninguna",
@@ -136,13 +156,17 @@ async function actualizarCantidadyNombre(id, cantidad, producto, precioNormal, v
 }
 // await actualizarCantidadyNombre(1, 7, "Pan de avena", 10, "2026-11-28");
 
-async function guardarDecisionPromocion(id,decicionTomada){
+// tipoPromocion y porcentaje solo se envían al aceptar.
+// Si no se pasan, quedan undefined y JSON.stringify los omite.
+async function guardarDecisionPromocion(id,decicionTomada,tipoPromocion,porcentaje){
     try{
         const peticion=await fetch("/productos/"+id,{
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                decisionPromocion:decicionTomada
+                decisionPromocion:decicionTomada,
+                tipoPromocion: tipoPromocion,
+                porcentaje: porcentaje
             })
         })
 
@@ -347,7 +371,13 @@ export function mostrarProductos(arrayProductos) {
         });
 
         btn_aceptarPromocion.addEventListener("click", async(m) => {
-            await guardarDecisionPromocion(e.id, "aceptada");
+            // Un 2x1 no tiene porcentaje, solo se envía si es un descuento.
+            let porcentajeAceptado;
+            if (e.Promocion.tipo === "descuento") {
+                porcentajeAceptado = e.Promocion.porcentaje; 
+            }
+
+            await guardarDecisionPromocion(e.id, "aceptada", e.Promocion.tipo, porcentajeAceptado);
 
             btn_revisarPromocion.remove();
             btn_aceptarPromocion.remove();
