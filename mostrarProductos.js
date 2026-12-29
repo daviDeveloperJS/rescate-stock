@@ -373,11 +373,11 @@ export function mostrarProductos(arrayProductos) {
         btn_aceptarPromocion.addEventListener("click", async(m) => {
             // Un 2x1 no tiene porcentaje, solo se envía si es un descuento.
             let porcentajeAceptado;
-            if (e.Promocion.tipo === "descuento") {
-                porcentajeAceptado = e.Promocion.porcentaje; 
-            }
+            if (e.promocionOriginal.tipo === "descuento") {
+                porcentajeAceptado = e.e.promocionOriginal.porcentaje; 
+            }   
 
-            await guardarDecisionPromocion(e.id, "aceptada", e.Promocion.tipo, porcentajeAceptado);
+            await guardarDecisionPromocion(e.id, "aceptada", e.promocionOriginal.tipo, porcentajeAceptado);
 
             btn_revisarPromocion.remove();
             btn_aceptarPromocion.remove();
