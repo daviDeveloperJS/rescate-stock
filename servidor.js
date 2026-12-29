@@ -90,7 +90,7 @@ servidor.post("/productos",async(req,res)=>{
     }
 
     try{
-        const resultado=await pool.query(`INSERT INTO productos(nombre,cantidad,precionormal,vencimiento) VALUES($1,$2,$3,$4) RETURNING id, nombre AS "Nombre" , cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion",porcentaje`,[nombre.trim(),cantidad,precioNormal,vencimiento])
+        const resultado=await pool.query(`INSERT INTO productos(nombre,cantidad,precionormal,vencimiento) VALUES($1,$2,$3,$4) RETURNING id, nombre AS "Nombre" , cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion", tipopromocion AS "tipoPromocion",porcentaje`,[nombre.trim(),cantidad,precioNormal,vencimiento])
 
         return res.status(201).json(resultado.rows[0])
 
@@ -118,6 +118,7 @@ servidor.patch("/productos/:id", async(req,res)=>{
     const cantidad = req.body?.Cantidad;
     const decision = req.body?.decisionPromocion;
     const porcentaje=req.body?.porcentaje
+    const tipoPromocion=req.body?.tipoPromocion
     
 
     if (cantidad === undefined && decision === undefined) {
@@ -146,13 +147,36 @@ servidor.patch("/productos/:id", async(req,res)=>{
         });
     }
 
+    // El tipo solo se guarda al aceptar una promoción.
+    if (tipoPromocion !== undefined && decision !== "aceptada") {
+        return res.status(400).json({
+            error: "El tipo de promoción solo se envía al aceptar."
+        });
+    }
+
+    if (tipoPromocion !== undefined && tipoPromocion !== "descuento" && tipoPromocion !== "2x1") {
+        return res.status(400).json({
+            error: "El tipo de promoción no es válido."
+        });
+    }
+
+    if (tipoPromocion === "descuento" && porcentaje === undefined) {
+        return res.status(400).json({
+            error: "Debes enviar el porcentaje del descuento aceptado."
+        });
+    }
+
     if (porcentaje !== undefined && (!Number.isInteger(porcentaje) || porcentaje <= 0 ||porcentaje>99)) {
         return res.status(400).json({ error: "El porcentaje debe ser entre 1 y 99." });
     }
     try{
+        // Si llega una decisión, reemplaza el tipo y el porcentaje. Si no llega, los conserva.
         const resultado=await pool.query(`UPDATE productos SET cantidad=COALESCE($1,cantidad),
-            decisionpromocion=COALESCE($2,decisionpromocion), porcentaje=COALESCE($3,porcentaje) WHERE id=$4 
-            RETURNING id, nombre AS "Nombre", cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion", porcentaje`,[cantidad ?? null, decision ?? null, porcentaje ?? null, id])
+            decisionpromocion=COALESCE($2,decisionpromocion),
+            tipopromocion=CASE WHEN $2::text IS NULL THEN tipopromocion ELSE $3 END,
+            porcentaje=CASE WHEN $2::text IS NULL THEN porcentaje ELSE $4 END
+            WHERE id=$5
+            RETURNING id, nombre AS "Nombre", cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion", tipopromocion AS "tipoPromocion", porcentaje`,[cantidad ?? null, decision ?? null, tipoPromocion ?? null, porcentaje ?? null, id])
         
         if(resultado.rows.length===0){
             return res.status(404).json({ error: "Producto no encontrado" });
@@ -227,7 +251,7 @@ servidor.put("/productos/:id",async(req,res)=>{
     }
     try{
         const resultado=await pool.query(`UPDATE productos SET nombre=$1, cantidad=$2, precionormal=$3, vencimiento=$4 WHERE id=$5
-            RETURNING id, nombre AS "Nombre", cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion", porcentaje`,
+            RETURNING id, nombre AS "Nombre", cantidad AS "Cantidad", precionormal::float AS "PrecioNormal", vencimiento::text AS "Vencimiento", decisionpromocion AS "decisionPromocion", tipopromocion AS "tipoPromocion", porcentaje`,
             [Nombre.trim(),Cantidad,PrecioNormal,Vencimiento,id]
         )
 
@@ -261,6 +285,7 @@ servidor.get("/productos", async(req,res)=>{
             precionormal::float AS "PrecioNormal",
             vencimiento::text AS "Vencimiento",
             decisionpromocion AS "decisionPromocion",
+            tipopromocion AS "tipoPromocion",
             porcentaje
         FROM productos
         ORDER BY vencimiento;`)
@@ -288,6 +313,7 @@ servidor.get("/productos/:id", async(req,res)=>{
             precionormal::float AS "PrecioNormal",
             vencimiento::text AS "Vencimiento",
             decisionpromocion AS "decisionPromocion",
+            tipopromocion AS "tipoPromocion",
             porcentaje
         FROM productos WHERE id=$1`,[id])
     
