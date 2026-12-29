@@ -344,6 +344,9 @@ servidor.use((req,res)=>{
     })
 })
 
-servidor.listen(3000,()=>{
-    console.log("¡Servidor listo en el puerto 3000!")
+const puerto= process.env.PORT || 3000
+
+servidor.listen(puerto,()=>{
+    console.log("¡Servidor listo en el puerto: " + puerto+ "!")
 })
+
