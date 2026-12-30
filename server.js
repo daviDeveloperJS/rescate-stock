@@ -9,34 +9,9 @@ const servidor=express()
 //express pueda interpretar las solicitudes con formato json de parte del cliente 
 servidor.use(express.json())
 
-servidor.get("/",(req,res)=>{
-    return res.sendFile(path.join(__dirname,"index.html"))
-})
-
-servidor.get("/script.js",(req,res)=>{
-    return res.sendFile(path.join(__dirname,"script.js"))
-})
-
-servidor.get("/style.css",(req,res)=>{
-    return res.sendFile(path.join(__dirname,"style.css"))
-})
+servidor.use(express.static(path.join(__dirname, "public")))
 
 // Archivos del frontend que el navegador necesita importar.
-const archivosFrontend = [
-    "calcularDescuento.js",
-    "calcularDias.js",
-    "determinarUrgencia.js",
-    "mostrarProductos.js",
-    "recomendarPromocion.js",
-    "validarProducto.js"
-];
-
-// Crea una ruta para cada archivo de la lista.
-archivosFrontend.forEach((archivo) => {
-    servidor.get("/" + archivo, (req, res) => {
-        return res.sendFile(path.join(__dirname, archivo));
-    });
-});
 
 //post
 servidor.post("/productos",async(req,res)=>{
