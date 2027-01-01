@@ -54,11 +54,9 @@ servidor.post("/productos",async(req,res)=>{
         });
     }
 
-    const fechaLocal = new Date(`${vencimiento}T00:00:00`);
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
+    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Lima" });
 
-    if (fechaLocal < hoy) {
+    if (vencimiento < hoy) {
         return res.status(400).json({
             error: "No se puede registrar un producto vencido"
         });
